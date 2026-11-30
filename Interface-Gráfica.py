@@ -6,9 +6,20 @@ ctk.set_default_color_theme("blue")
 
 janela = ctk.CTk(fg_color='#132336')
 janela.geometry("900x800")
-janela.title("Sistema de Cadastro de Veículos")
+janela.title("Sistema de cadastro de Veículos")
 janela.iconbitmap("icone_moto.ico")
 
+frame_lateral = ctk.CTkFrame(
+    janela,
+    width=500,
+    fg_color="#0D1826",
+    corner_radius=0
+)
+frame_lateral.pack(side="left", fill="y")
+frame_lateral.pack_propagate(False)
+
+frame_conteudo = ctk.CTkFrame(janela, fg_color="transparent")
+frame_conteudo.pack(side="left", fill="both", expand=True, padx=20, pady=20)
 
 veículos_cadastrados = []
 
@@ -178,13 +189,21 @@ def alterar():
 def relatorio():
     print('Você escolheu a opção relatório de veículos')
 
+sugestao = ctk.CTkLabel(
+    frame_lateral,
+    text="Escolha uma Opção",
+    font=("Arial", 33, "bold"),
+    text_color="#A6CEFF"
+)
+sugestao.pack(pady=(250,30))
+
 titulo = ctk.CTkLabel(
-    janela,
+    frame_conteudo,
     text="Sistema de Cadastro de Veículos",
     font=("Arial", 30, "bold"),
     text_color="#A6CEFF"
 )
-titulo.pack(pady=(200,12))
+titulo.pack(pady=(25,12))
 
 fonte1 = ctk.CTkFont(
     family="Arial",
@@ -203,7 +222,7 @@ fontbotao = ctk.CTkFont(
 )
 
 cadastrar = ctk.CTkButton(
-    janela,
+    frame_lateral,
     text="Cadastrar Veículos",
     command=cadastrar_veiculo,
     width=450,
@@ -218,21 +237,21 @@ cadastrar.pack(pady=(15,0))
 
 
 listar = ctk.CTkButton(
-    janela,
-        text="Listar Veículos cadastrados",
-        command=listar,
-        width=450,
-        height=67,
-        corner_radius=20,
-        font=fontbotao,
-        fg_color="#ACBCCF",
-        hover_color="#A1C6E3",
-        text_color="#32587B"
+    frame_lateral,
+    text="Listar Veículos cadastrados",
+    command=listar,
+    width=450,
+    height=67,
+    corner_radius=20,
+    font=fontbotao,
+    fg_color="#ACBCCF",
+    hover_color="#A1C6E3",
+    text_color="#32587B"
 )
 listar.pack(pady=(15,0))
 
 pesquisar = ctk.CTkButton(
-    janela,
+    frame_lateral,
     text="Pesquisar Veículo",
     command=pesquisar,
     width=450,
@@ -246,7 +265,7 @@ pesquisar = ctk.CTkButton(
 pesquisar.pack(pady=(15,0))
 
 excluir = ctk.CTkButton(
-    janela,
+    frame_lateral,
     text="Excluir Veículo",
     command=excluir,
     width=450,
@@ -260,7 +279,7 @@ excluir = ctk.CTkButton(
 excluir.pack(pady=(15,0))
 
 alterar = ctk.CTkButton(
-    janela,
+    frame_lateral,
     text="Alterar Veículo",
     command=alterar,
     width=450,
@@ -274,7 +293,7 @@ alterar = ctk.CTkButton(
 alterar.pack(pady=(15,0))
 
 relatorio = ctk.CTkButton(
-    janela,
+    frame_lateral,
     text="Relatório de Cadastros",
     command=relatorio,
     width=450,
