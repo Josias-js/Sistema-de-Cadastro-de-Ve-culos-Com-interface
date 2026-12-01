@@ -34,6 +34,17 @@ frame_dinamico.pack(fill="both", expand=True)
 
 veículos_cadastrados = []
 
+fonte_r = ctk.CTkFont(
+    family="Arial",
+    size=27,
+    weight='bold',
+    underline=False,
+    overstrike=False
+)
+
+def erro_relatorio():
+    messagebox.showerror("Erro!", "Você ainda não cadastrou nenhum veículo")
+
 def limpar_tela():
     for i in frame_dinamico.winfo_children():
         i.destroy()
@@ -196,7 +207,39 @@ def alterar():
     print('Você escolheu a opção alterar veículo')
 
 def relatorio():
-    print('Você escolheu a opção relatório de veículos')
+    limpar_tela()
+
+    quadrado = ctk.CTkFrame(
+        master=frame_dinamico,
+        fg_color="#233C5E",
+        border_color="#ffffff",
+        border_width=2,
+        corner_radius=20,
+        width=300
+    )
+    quadrado.pack(pady=40, padx=60, fill="both", expand=True)
+
+    total_v = len(veículos_cadastrados)
+
+    if total_v == 0:
+        erro_relatorio()
+
+    else:
+        titulo_r = ctk.CTkLabel(
+        master=quadrado,
+        text="Relatorio de Veículos Cadastrados:",
+        font=("Arial", 30, "bold"),
+        text_color="#A6CEFF"    
+    )
+        titulo_r.pack(pady=(30,50))
+
+        veiculos_c = ctk.CTkLabel(
+        master=quadrado,
+        text_color="#A6CEFF",
+        text=(f"TOTAL DE VEÍCULOS CADASTRADOS - {total_v}"),
+        font=fonte_r
+    )
+        veiculos_c.pack(pady=(0,0))
 
 sugestao = ctk.CTkLabel(
     frame_lateral,
