@@ -42,9 +42,6 @@ fonte_r = ctk.CTkFont(
     overstrike=False
 )
 
-def erro_relatorio():
-    messagebox.showerror("Erro!", "Você ainda não cadastrou nenhum veículo")
-
 def limpar_tela():
     for i in frame_dinamico.winfo_children():
         i.destroy()
@@ -222,16 +219,22 @@ def relatorio():
     total_v = len(veículos_cadastrados)
 
     if total_v == 0:
-        erro_relatorio()
+        msg_erro = ctk.CTkLabel(
+        master=quadrado,
+        text="AINDA NÃO EXISTEM VEÍCULOS CADASTRADOS",
+        font=("Arial", 30, "bold"),
+        text_color="#FF0000"  
+        )
+        msg_erro.pack(pady=(300))
 
     else:
         titulo_r = ctk.CTkLabel(
         master=quadrado,
-        text="Relatorio de Veículos Cadastrados:",
+        text="Relatório de Veículos Cadastrados:",
         font=("Arial", 30, "bold"),
-        text_color="#A6CEFF"    
+        text_color="#A6CEFF"
     )
-        titulo_r.pack(pady=(30,50))
+        titulo_r.pack(pady=(30,30))
 
         veiculos_c = ctk.CTkLabel(
         master=quadrado,
@@ -240,6 +243,27 @@ def relatorio():
         font=fonte_r
     )
         veiculos_c.pack(pady=(0,0))
+
+    acima = ctk.CTkLabel(
+        master=quadrado,
+        text="Veículos cadastrados com mais de 150 cilindradas:",
+        font=("Arial", 30, "bold"),
+        text_color="#A6CEFF"
+    )
+    acima.pack(pady=(20,8))
+
+    for i in veículos_cadastrados:
+        if int(i["Cilindradas"]) >= 150:
+            mostrar = (f"Nome: {i['Nome']} - Empresa: {i['Empresa']} - Cilindradas: {i['Cilindradas']} - Cor: {i['Cor']} - Ano: {i['Ano']}"
+            )
+
+            exibindo = ctk.CTkLabel(
+                master=quadrado,
+                text=mostrar,
+                font=("Arial", 16, "bold"),
+                text_color="#A6CEFF"
+            )
+            exibindo.pack(pady=(0,0))
 
 sugestao = ctk.CTkLabel(
     frame_lateral,
