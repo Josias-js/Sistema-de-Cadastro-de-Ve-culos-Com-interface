@@ -24,15 +24,15 @@ frame_conteudo.pack(side="left", fill="both", expand=True, padx=20, pady=20)
 titulo = ctk.CTkLabel(
     frame_conteudo,
     text="Sistema de Cadastro de Veículos",
-    font=("Arial", 30, "bold"),
+    font=("Arial", 35, "bold"),
     text_color="#A6CEFF"
 )
-titulo.pack(pady=(25,12))
+titulo.pack(pady=(25,8))
 
 frame_dinamico = ctk.CTkFrame(frame_conteudo, fg_color="transparent")
 frame_dinamico.pack(fill="both", expand=True)
 
-veículos_cadastrados = []
+veiculos_cadastrados = []
 
 fonte_r = ctk.CTkFont(
     family="Arial",
@@ -181,27 +181,207 @@ def salvar(nome, empresa, cilindradas, cor, ano):
         erro_salvar()
 
     else:
-        veículos_cadastrados.append({
+        veiculos_cadastrados.append({
                 "Nome" : nome_v,
                 "Empresa" : empresa_v,
                 "Cilindradas" : cilindradas_v,
                 "Cor" : cor_v,
                 "Ano" : ano_v
             })
-        print(veículos_cadastrados)
+        print(veiculos_cadastrados)
         limpar_tela()
 
 def listar():
     print('Você escolheu a opção listar veículos')
 
 def pesquisar():
-    print('Você escolheu a opção pesquisar veículos')
+    print('Você escolheu a opção pesquisar')
 
 def excluir():
     print('Você escolheu a opçã excluir')
 
 def alterar():
-    print('Você escolheu a opção alterar veículo')
+    limpar_tela()
+    
+    quadrado_al = ctk.CTkFrame(
+        master=frame_dinamico,
+        fg_color="#233C5E",
+        border_color="#ffffff",
+        border_width=2,
+        corner_radius=20,
+        width=300
+            )
+    quadrado_al.pack(pady=40, padx=60, fill="both", expand=True)
+
+    if len(veiculos_cadastrados) != 0:
+    
+        titulo_alterar = ctk.CTkLabel(
+            master=quadrado_al,
+            text="Digite o número do veículo que você deseja alterar",
+            font=("Arial", 30, "bold"),
+            text_color="#A6CEFF"
+            )
+        titulo_alterar.pack(pady=(10,28))
+
+        cont=1
+        for i in veiculos_cadastrados:
+            op = (f"{cont} - {i['Nome']} {i['Empresa']} {i['Cilindradas']} {i['Cor']} {i['Ano']}")
+            cont+=1
+
+            opcoes = ctk.CTkLabel(
+                master=quadrado_al,
+                text=op,
+                font=("Arial", 19, "bold"),
+                text_color="#A6CEFF"
+                )
+            opcoes.pack(pady=(0,20))
+
+        resp = ctk.CTkEntry(
+            master=quadrado_al,
+            placeholder_text="Digite aqui...",
+            width=300
+        )
+        resp.pack(pady=(17,0))
+
+        comandos_botoes = ctk.CTkFrame(
+            master=quadrado_al,
+            fg_color="transparent"
+                )
+        comandos_botoes.pack(pady=(20,0))
+
+        def limpar_quadrado():
+            for i in quadrado_al.winfo_children():
+                i.destroy()
+
+        def escolha_alterar(veiculo):
+            limpar_quadrado()
+
+            alterando = ctk.CTkLabel(
+                master=quadrado_al,
+                text=f"Veículo escolhido para alterar: {veiculo['Nome']} - {veiculo['Empresa']} - {veiculo['Cilindradas']} - {veiculo['Ano']} - {veiculo['Cor']}",
+                font=("Arial", 19, "bold"),
+                text_color="#A6CEFF"
+            )
+            alterando.pack(pady=(20,10))
+
+            titulo_escolha = ctk.CTkLabel(
+                master=quadrado_al,
+                text="Digite o número da categoria que você deseja alterar:",
+                font=("Arial", 30, "bold"),
+                text_color="#A6CEFF"
+                )
+            titulo_escolha.pack(pady=(10,28))
+
+            opcoes = ctk.CTkLabel(
+                master=quadrado_al,
+                text="1 - Nome\n2 - Empresa\n 3 - Cilindradas\n4 - Cor\n5 - Ano",
+                font=("Arial", 19, "bold"),
+                text_color="#A6CEFF"
+                )
+            opcoes.pack(pady=(0,20))
+
+            escolha = ctk.CTkEntry(
+                master=quadrado_al,
+                placeholder_text="Número da categoria (1 a 5)...",
+                width=300
+                )
+            escolha.pack(pady=(5, 10))
+        
+            novo_valor = ctk.CTkEntry(
+                master=quadrado_al,
+                placeholder_text="Digite o novo valor...",
+                width=300
+                )
+            novo_valor.pack(pady=(5, 15))
+
+            def salvar_alteracao():
+                escolha_usu = escolha.get().strip()
+                nova_alteracao = novo_valor.get().strip()
+
+                categorias = {
+                    1: "Nome",
+                    2: "Empresa",
+                    3: "Cilindradas",
+                    4: "Cor",
+                    5: "Ano"
+                }
+
+                if not escolha_usu.isdigit() or int(escolha_usu) not in categorias:
+                    messagebox.showerror("Erro!", "Escolha uma opção válida de 1 a 5!")
+                    return
+
+                if nova_alteracao == "":
+                    messagebox.showerror("Erro!", "Não prossiga sem digitar um novo valor!")
+                    return
+
+                chave = categorias[int(escolha_usu)]
+
+                if chave in ["Cilindradas", "Ano"] and not nova_alteracao.isdigit():
+                    messagebox.showerror("Erro!", f"O campo {chave} aceita apenas números!")
+                    return
+
+                veiculo[chave] = nova_alteracao
+
+                limpar_quadrado()
+                
+                msg_sucesso = ctk.CTkLabel(
+                    master=quadrado_al,
+                    text="Veículo alterado com sucesso",
+                    font=("Arial", 28, "bold"),
+                    text_color="#7CFC00"
+                    )
+                msg_sucesso.pack(pady=(200))
+
+            btn_salvar = ctk.CTkButton(
+                master=quadrado_al,            
+                text="Salvar Alteração",
+                fg_color="#ACBCCF",
+                hover_color="#A1C6E3",
+                font=("Arial", 17, "bold"),
+                text_color="#32587B",
+                command=salvar_alteracao
+                )
+            btn_salvar.pack(pady=10)
+
+        def resp_usu():
+            respota_usu = resp.get().strip()
+
+            if not respota_usu.isdigit():
+                messagebox.showerror("Erro!", "Responda apenas com números")
+                return
+
+            num = int(respota_usu)
+            
+            if num < 1 or num >len(veiculos_cadastrados):
+                messagebox.showerror("Erro!", "Responda apenas com os números disponíveis")
+                return
+
+            veiculo_esocolhido = veiculos_cadastrados[num-1]
+            print(veiculo_esocolhido)
+            escolha_alterar(veiculo_esocolhido)
+            
+
+        confirm = ctk.CTkButton(
+            master=comandos_botoes,
+            text="Confirmar",
+            fg_color="#ACBCCF",
+            hover_color="#A1C6E3",
+            font=("Arial", 17, 'bold'),
+            text_color="#32587B",
+            command=resp_usu
+        )
+        confirm.pack(pady=(15,0))
+        
+
+    else:
+        aviso = ctk.CTkLabel(
+            master=quadrado_al,
+            text="AINDA NÃO EXISTEM VEÍCULOS CADASTRADOS",
+            font=("Arial", 35, "bold"),
+            text_color="#FF0000"
+            )
+        aviso.pack(pady=(300))
+
 
 def relatorio():
     limpar_tela()
@@ -216,13 +396,13 @@ def relatorio():
     )
     quadrado.pack(pady=40, padx=60, fill="both", expand=True)
 
-    total_v = len(veículos_cadastrados)
+    total_v = len(veiculos_cadastrados)
 
     if total_v == 0:
         msg_erro = ctk.CTkLabel(
         master=quadrado,
         text="AINDA NÃO EXISTEM VEÍCULOS CADASTRADOS",
-        font=("Arial", 30, "bold"),
+        font=("Arial", 35, "bold"),
         text_color="#FF0000"  
         )
         msg_erro.pack(pady=(300))
@@ -244,26 +424,46 @@ def relatorio():
     )
         veiculos_c.pack(pady=(0,0))
 
-    acima = ctk.CTkLabel(
+        acima = ctk.CTkLabel(
         master=quadrado,
         text="Veículos cadastrados com mais de 150 cilindradas:",
         font=("Arial", 30, "bold"),
         text_color="#A6CEFF"
     )
-    acima.pack(pady=(20,8))
+        acima.pack(pady=(40,8))
 
-    for i in veículos_cadastrados:
-        if int(i["Cilindradas"]) >= 150:
-            mostrar = (f"Nome: {i['Nome']} - Empresa: {i['Empresa']} - Cilindradas: {i['Cilindradas']} - Cor: {i['Cor']} - Ano: {i['Ano']}"
+        for i in veiculos_cadastrados:
+            if int(i["Cilindradas"]) >= 150:
+                mostrar = (f"Nome: {i['Nome']} - Empresa: {i['Empresa']} - Cilindradas: {i['Cilindradas']} - Cor: {i['Cor']} - Ano: {i['Ano']}"
             )
 
-            exibindo = ctk.CTkLabel(
-                master=quadrado,
-                text=mostrar,
-                font=("Arial", 16, "bold"),
-                text_color="#A6CEFF"
-            )
-            exibindo.pack(pady=(0,0))
+                exibindo = ctk.CTkLabel(
+                    master=quadrado,
+                    text=mostrar,
+                    font=("Arial", 16, "bold"),
+                    text_color="#A6CEFF"
+                )
+                exibindo.pack(pady=(0,0))
+
+        ano = ctk.CTkLabel(
+        master=quadrado,
+        text="Veículos com ano superior a 2010",
+        font=("Arial", 30, "bold"),
+        text_color="#A6CEFF"
+        )
+        ano.pack(pady=(40,8))
+
+        for i in veiculos_cadastrados:
+            if int(i["Ano"]) >= 2010:
+                mostrar_a = (f"Nome: {i['Nome']}- Empresa: {i['Empresa']} - Cilindradas: {i['Cilindradas']} - Cor: {i['Cor']} - Ano: {i['Ano']}")
+
+                exibindo_a = ctk.CTkLabel(
+                    master=quadrado,
+                    text=mostrar_a,
+                    font=("Arial", 16, "bold"),
+                    text_color="#A6CEFF"
+                )
+                exibindo_a.pack(pady=(0,0))
 
 sugestao = ctk.CTkLabel(
     frame_lateral,
