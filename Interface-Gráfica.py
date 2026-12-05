@@ -6,7 +6,7 @@ ctk.set_default_color_theme("blue")
 
 janela = ctk.CTk(fg_color='#132336')
 janela.title("Sistema de cadastro de Veículos")
-janela.iconbitmap("icone_moto.ico")
+janela.iconbitmap(r"C:\Users\Cliente\OneDrive\Desktop\Nova pasta (2)\Sistema-de-Cadastro-de-Ve-culos-Com-interface\icone_moto.ico")
 janela.after(0, lambda: janela.state("zoomed"))
 
 frame_lateral = ctk.CTkFrame(
@@ -197,8 +197,31 @@ def listar():
 def pesquisar():
     print('Você escolheu a opção pesquisar')
 
-def excluir():
-    print('Você escolheu a opçã excluir')
+def excluir_veiculo():
+    limpar_tela()
+
+    texto_excluir = ctk.CTkLabel(
+        master=frame_dinamico,
+        text="Qual das opções você deseja excluir?",
+        font=("Arial", 30, "bold"),
+        text_color="#A6CEFF"
+    )
+    texto_excluir.pack(pady=(100, 7))
+
+    listar_motos = ""
+
+    for moto in veiculos_cadastrados:
+        listar_motos += f" {moto['Nome']} - {moto['Empresa']} - {moto['Cilindradas']}cc - {moto['Cor']} - {moto['Ano']}\n"
+
+    moto_excluida = ctk.CTkLabel(
+        master=frame_dinamico,
+        text=listar_motos,
+        font=("Arial", 20, "bold"),
+        text_color="#A6CEFF"
+    )
+
+    moto_excluida.pack(pady=(10, 7))
+
 
 def alterar():
     limpar_tela()
@@ -534,7 +557,7 @@ pesquisar.pack(pady=(15,0))
 excluir = ctk.CTkButton(
     frame_lateral,
     text="Excluir Veículo",
-    command=excluir,
+    command=excluir_veiculo,
     width=450,
     height=67,
     corner_radius=20,
