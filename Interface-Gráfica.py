@@ -6,7 +6,7 @@ ctk.set_default_color_theme("blue")
 
 janela = ctk.CTk(fg_color='#132336')
 janela.title("Sistema de cadastro de Veículos")
-janela.iconbitmap(r"C:\Users\Cliente\OneDrive\Desktop\Nova pasta (2)\Sistema-de-Cadastro-de-Ve-culos-Com-interface\icone_moto.ico")
+janela.iconbitmap("icone_moto.ico")
 janela.after(0, lambda: janela.state("zoomed"))
 
 frame_lateral = ctk.CTkFrame(
@@ -161,48 +161,43 @@ def cadastrar_veiculo():
     )
     voltar.pack(side='left', padx=10)
 
-    comandos_botoes = ctk.CTkFrame(
-            master=frame_dinamico,
-            fg_color="transparent"
-        )
-    comandos_botoes.pack(pady=(20,0))
-
 def erro_salvar():
     messagebox.showerror("Erro!" , "Preencha todas as informações!")
 
 def salvar(nome, empresa, cilindradas, cor, ano):
-    nome_v = nome.get()
-    empresa_v = empresa.get()
-    cilindradas_v = cilindradas.get()
-    cor_v = cor.get()
-    ano_v = ano.get()
+    nome_v = nome.get().strip()
+    empresa_v = empresa.get().strip()
+    cilindradas_v = cilindradas.get().strip()
+    cor_v = cor.get().strip()
+    ano_v = ano.get().strip()
 
     if nome_v == '' or empresa_v == '' or cilindradas_v == '' or cor_v == '' or ano_v == '':
         erro_salvar()
+        return
 
-    else:
-        veiculos_cadastrados.append({
-                "Nome" : nome_v,
-                "Empresa" : empresa_v,
-                "Cilindradas" : cilindradas_v,
-                "Cor" : cor_v,
-                "Ano" : ano_v
-            })
-        print(veiculos_cadastrados)
-        limpar_tela()
+    if not cilindradas_v.isdigit() or not ano_v.isdigit():
+        messagebox.showerror("Erro!", "Cilindradas e Ano devem conter apenas números!")
+        return
+
+    veiculos_cadastrados.append({
+        "Nome": nome_v,
+        "Empresa": empresa_v,
+        "Cilindradas": cilindradas_v,
+        "Cor": cor_v,
+        "Ano": ano_v
+    })
+    messagebox.showinfo("Sucesso!", "Veículo cadastrado com sucesso!")
+    limpar_tela()
 
 def listar():
 
     limpar_tela()
     print('Você escolheu a opção listar veículos')
 
-    listar_motos = ""
-    numerador = 1
-    for moto in veiculos_cadastrados:
-        listar_motos += f"{numerador} - {moto['Nome']} - {moto['Empresa']} - {moto['Cilindradas']}cc - {moto['Cor']} - {moto['Ano']}\n"
-        numerador+=1
-
-    quadrado = ctk.CTkFrame(
+    total_v = len(veiculos_cadastrados)
+    
+    if total_v == 0:
+        quadrado = ctk.CTkFrame(
             master=frame_dinamico,
             fg_color="#233C5E",
             border_color="#ffffff",
@@ -210,31 +205,135 @@ def listar():
             corner_radius=20,
             width=300
         )
-    
-    quadrado.pack(pady=40, padx=60, fill="both", expand=True)
+                
+        quadrado.pack(pady=40, padx=60, fill="both", expand=True)
 
-    texto_de_lista = ctk.CTkLabel(
-            master=quadrado,
-            text="Aqui está a lista de veículos cadastrados:",
-            font=("Arial", 30, "bold"),
-            text_color="#A6CEFF"
-    )
-
-    texto_de_lista.pack(pady=(100, 7))
-    
-    motos_cadastradas = ctk.CTkLabel(
+        msg_erro = ctk.CTkLabel(
         master=quadrado,
-        text=listar_motos,
-        font=("Arial", 25, "bold"),
-        text_color="#A6CEFF"
-    )
-    
-    motos_cadastradas.pack(pady=(10, 7))
+        text="AINDA NÃO EXISTEM VEÍCULOS CADASTRADOS",
+        font=("Arial", 35, "bold"),
+        text_color="#FF0000"  
+        )
+        msg_erro.pack(pady=(300))
+
+    else:
+        listar_motos = ""
+        numerador = 1
+        for moto in veiculos_cadastrados:
+            listar_motos += f"{numerador} - {moto['Nome']} - {moto['Empresa']} - {moto['Cilindradas']}cc - {moto['Cor']} - {moto['Ano']}\n"
+            numerador+=1
+
+        quadrado = ctk.CTkFrame(
+                master=frame_dinamico,
+                fg_color="#233C5E",
+                border_color="#ffffff",
+                border_width=2,
+                corner_radius=20,
+                width=300
+            )
+        
+        quadrado.pack(pady=40, padx=60, fill="both", expand=True)
+
+        texto_de_lista = ctk.CTkLabel(
+                master=quadrado,
+                text="Aqui está a lista de veículos cadastrados:",
+                font=("Arial", 30, "bold"),
+                text_color="#A6CEFF"
+        )
+
+        texto_de_lista.pack(pady=(100, 7))
+        
+        motos_cadastradas = ctk.CTkLabel(
+            master=quadrado,
+            text=listar_motos,
+            font=("Arial", 25, "bold"),
+            text_color="#A6CEFF"
+        )
+        
+        motos_cadastradas.pack(pady=(10, 7))
 
 def pesquisar():
     limpar_tela()
+    total_v = len(veiculos_cadastrados)
 
-    global pesquisa, caracteristica, quadrado
+    quadrado = ctk.CTkFrame(
+        master=frame_dinamico,
+        fg_color="#233C5E",
+        border_color="#ffffff",
+        border_width=2,
+        corner_radius=20,
+        width=300
+    )    
+    quadrado.pack(pady=40, padx=60, fill="both", expand=True)
+    
+    if total_v == 0:
+        msg_erro = ctk.CTkLabel(
+            master=quadrado,
+            text="AINDA NÃO EXISTEM VEÍCULOS CADASTRADOS",
+            font=("Arial", 35, "bold"),
+            text_color="#FF0000"  
+        )
+        msg_erro.pack(pady=(300))
+
+    else:    
+        texto_de_lista = ctk.CTkLabel(
+            master=quadrado,
+            text="Qual característica você deseja pesquisar?",
+            font=("Arial", 30, "bold"),
+            text_color="#A6CEFF"
+        )
+        texto_de_lista.pack(pady=(60, 15))
+
+        caracteristica = ctk.CTkEntry(
+            master=quadrado,
+            placeholder_text="Digite aqui:",
+            width=250,
+        )
+        caracteristica.pack(pady=(0, 15))
+
+        resultado = None
+
+        def pesquisar_caracteristica():
+            nonlocal resultado
+            termo = caracteristica.get().strip().lower()
+
+            if termo == "":
+                messagebox.showerror("Erro!", "Digite algo para pesquisar!")
+                return
+
+            resultado_pesquisa = ""
+            for i in veiculos_cadastrados:
+                if any(termo in str(valor).lower() for valor in i.values()):
+                    resultado_pesquisa += f"{i['Nome']} - {i['Empresa']} - {i['Cilindradas']}cc - {i['Cor']} - {i['Ano']}\n"
+
+            if resultado_pesquisa == "":
+                resultado_pesquisa = "Nenhum veículo encontrado com essa característica."
+
+            if resultado is not None:
+                resultado.destroy()
+
+            resultado = ctk.CTkLabel(
+                master=quadrado,
+                text=resultado_pesquisa,
+                font=("Arial", 22, "bold"),
+                text_color="#A6CEFF"
+            )
+            resultado.pack(pady=(20, 7))
+
+        botao_pesquisar = ctk.CTkButton(
+            master=quadrado,
+            text="Pesquisar",
+            fg_color="#ACBCCF",
+            hover_color="#A1C6E3",
+            font=("Arial", 20, "bold"),
+            text_color="#32587B",
+            command=pesquisar_caracteristica
+        )
+        botao_pesquisar.pack(pady=(10, 20))
+
+def excluir_veiculo():
+    limpar_tela()
+    total_v = len(veiculos_cadastrados)
 
     quadrado = ctk.CTkFrame(
         master=frame_dinamico,
@@ -244,125 +343,85 @@ def pesquisar():
         corner_radius=20,
         width=300
     )
-    
     quadrado.pack(pady=40, padx=60, fill="both", expand=True)
-
-    texto_de_lista = ctk.CTkLabel(
-        master=quadrado,
-        text="Qual característica você deseja pesquisar?",
-        font=("Arial", 30, "bold"),
-        text_color="#A6CEFF"
-    )
-
-    texto_de_lista.pack(pady=(100, 7))
-
-    caracteristica = ctk.CTkEntry(
-        master=quadrado,
-        placeholder_text="Digite aqui:",
-        width=200,
-    )
-
-    caracteristica.pack(pady=(0,10))
-
-    botao_pesquisar = ctk.CTkButton(
-    master=quadrado,
-    text="Pesquisar",
-    font=("Arial", 20, "bold"),
-    text_color="#A6CEFF",
-    command=pesquisar_caracteristica
-)
-
-    botao_pesquisar.pack(pady=(100,7))
-
-resultado = None
-
-def pesquisar_caracteristica():
-    global resultado
-    resultado_pesquisa = ""
-    pesquisa = caracteristica.get()
-    for i in veiculos_cadastrados:
-        
-        if pesquisa in i.values():
-            resultado_pesquisa += f" {i['Nome']} - {i['Empresa']} - {i['Cilindradas']}cc - {i['Cor']} - {i['Ano']}\n"
-
-    if resultado is not None:
-        resultado.destroy()
-
-    resultado = ctk.CTkLabel(
-    master=quadrado,
-    text=resultado_pesquisa,
-    font=("Arial", 25, "bold"),
-    text_color="#A6CEFF"
-)
     
-    resultado.pack(pady=(10, 7))
-
-
-
-def excluir_veiculo():
-    limpar_tela()
-
-    global moto_escolhida,moto_excluida,listar_motos
-
-    texto_excluir = ctk.CTkLabel(
-        master=frame_dinamico,
-        text="Qual das opções você deseja excluir?",
-        font=("Arial", 30, "bold"),
-        text_color="#A6CEFF"
-    )
-    texto_excluir.pack(pady=(100, 7))
-
-    listar_motos = ""
-    numerador = 1
-    for moto in veiculos_cadastrados:
-        listar_motos += f"{numerador} - {moto['Nome']} - {moto['Empresa']} - {moto['Cilindradas']}cc - {moto['Cor']} - {moto['Ano']}\n"
-        numerador+=1
-    
-    moto_excluida = ctk.CTkLabel(
-        master=frame_dinamico,
-        text=listar_motos,
-        font=("Arial", 20, "bold"),
-        text_color="#A6CEFF"
-    )
-
-    moto_excluida.pack(pady=(10, 7))
-
-    moto_escolhida = ctk.CTkEntry(
-            master=frame_dinamico,
-            placeholder_text="Digite aqui:",
-            width=200,
+    if total_v == 0:
+        msg_erro = ctk.CTkLabel(
+            master=quadrado,
+            text="AINDA NÃO EXISTEM VEÍCULOS CADASTRADOS",
+            font=("Arial", 35, "bold"),
+            text_color="#FF0000"  
         )
-    moto_escolhida.pack(pady=(0,10))
+        msg_erro.pack(pady=(300))
 
-    exclusao = ctk.CTkButton(
-    master=frame_dinamico,
-    text="Excluir",
-    font=("Arial", 20, "bold"),
-    text_color="#A6CEFF",
-    command=confirmar_exclusao
-)
-
-    exclusao.pack(pady=(100,7))
-
-    
-
-def confirmar_exclusao():
-
-    escolha = int(moto_escolhida.get())
-    if escolha >= 1 and escolha <= len(veiculos_cadastrados):
-        moto = veiculos_cadastrados.pop(escolha - 1)
-        print(f'A moto {moto} foi removida da lista')
     else:
-         print("Essa moto não foi adicionada.") 
+        texto_excluir = ctk.CTkLabel(
+            master=quadrado,
+            text="Qual das opções você deseja excluir?",
+            font=("Arial", 30, "bold"),
+            text_color="#A6CEFF"
+        )
+        texto_excluir.pack(pady=(40, 15))
 
-    listar_motos = ""
-    numerador = 1
-    
-    for moto in veiculos_cadastrados:
+        listar_motos = ""
+        numerador = 1
+        for moto in veiculos_cadastrados:
             listar_motos += f"{numerador} - {moto['Nome']} - {moto['Empresa']} - {moto['Cilindradas']}cc - {moto['Cor']} - {moto['Ano']}\n"
-            numerador+=1
+            numerador += 1
+        
+        moto_excluida = ctk.CTkLabel(
+            master=quadrado,
+            text=listar_motos,
+            font=("Arial", 20, "bold"),
+            text_color="#A6CEFF"
+        )
+        moto_excluida.pack(pady=(10, 15))
 
-    moto_excluida.configure(text=listar_motos)
+        moto_escolhida = ctk.CTkEntry(
+            master=quadrado,
+            placeholder_text="Digite o número aqui:",
+            width=250,
+        )
+        moto_escolhida.pack(pady=(0, 15))
+
+        def confirmar_exclusao():
+            valor = moto_escolhida.get().strip()
+
+            if not valor.isdigit():
+                messagebox.showerror("Erro!", "Digite apenas o número do veículo!")
+                return
+
+            escolha = int(valor)
+            if 1 <= escolha <= len(veiculos_cadastrados):
+                moto = veiculos_cadastrados.pop(escolha - 1)
+                messagebox.showinfo("Removido!", f"O veículo {moto['Nome']} foi removido com sucesso!")
+            else:
+                messagebox.showerror("Erro!", "Número de veículo inválido!")
+                return
+
+            if len(veiculos_cadastrados) == 0:
+                excluir_veiculo()
+                return
+
+            nova_lista = ""
+            numerador = 1
+            for moto in veiculos_cadastrados:
+                nova_lista += f"{numerador} - {moto['Nome']} - {moto['Empresa']} - {moto['Cilindradas']}cc - {moto['Cor']} - {moto['Ano']}\n"
+                numerador += 1
+
+            moto_excluida.configure(text=nova_lista)
+            moto_escolhida.delete(0, "end")
+
+        exclusao = ctk.CTkButton(
+            master=quadrado,
+            text="Excluir",
+            fg_color="#ACBCCF",
+            hover_color="#A1C6E3",
+            font=("Arial", 20, "bold"),
+            text_color="#32587B",
+            command=confirmar_exclusao
+        )
+        exclusao.pack(pady=(10, 20))
 
 def alterar():
     limpar_tela()
@@ -545,7 +604,6 @@ def alterar():
             text_color="#FF0000"
             )
         aviso.pack(pady=(300))
-
 
 def relatorio():
     limpar_tela()
